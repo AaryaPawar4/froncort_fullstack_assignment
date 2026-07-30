@@ -1,0 +1,17 @@
+{
+  "name": "frontcort",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unified Org Workspace — Support Hub + Review & Audit Console",
+  "scripts": {
+    "seed": "node backend/src/scripts/seed.js",
+    "dev": "concurrently -n backend,web -c blue,cyan \"npm run dev --prefix backend\" \"npm run dev --prefix frontend/web\"",
+    "start:backend": "npm start --prefix backend",
+    "start:web": "npm run dev --prefix frontend/web",
+    "start:support-hub": "npm run dev --prefix frontend/support-hub",
+    "start:review-console": "npm run dev --prefix frontend/review-console"
+  },
+  "devDependencies": {
+    "concurrently": "^8.0.0"
+  }
+}
