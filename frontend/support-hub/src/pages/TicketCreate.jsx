@@ -1,74 +1,64 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import { Button, Input } from '@shared-ui';
 import { ticketsApi } from '../api/ticketsApi';
+import { sessionApi } from '../api/sessionApi';
 
 export const TicketCreate = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    priority: 'low',
-    assignee: ''
-  });
+  const [members, setMembers] = useState([]);
+  const [form, setForm] = useState({ title: '', description: '', priority: 'medium', assigneeId: '' });
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    sessionApi.getOrgMembers().then(setMembers).catch(() => setMembers([]));
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     try {
       await ticketsApi.createTicket({
-        title: formData.title,
-        description: formData.description,
-        priority: formData.priority,
-        assigneeId: formData.assignee || null,
+        title: form.title,
+        description: form.description,
+        priority: form.priority,
+        assigneeId: form.assigneeId || null,
       });
-      navigate('/tickets');
-    } catch (error) {
-      console.error(error);
+      navigate('/support/tickets');
+    } catch (err) {
+      console.error(err);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <button 
-        onClick={() => navigate('/tickets')}
-        className="flex items-center text-sm text-slate-400 hover:text-emerald-400 transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4 mr-1" /> Back to tickets
+    <div className="max-w-2xl space-y-6">
+      <button onClick={() => navigate('/support/tickets')} className="flex items-center text-sm text-slate-500 hover:text-blue-700">
+        <ArrowLeft className="h-4 w-4 mr-1" /> Back
       </button>
-
-      <div className="glass-panel p-6 sm:p-8 rounded-2xl shadow-xl border border-slate-700/50">
-        <h1 className="text-2xl font-bold text-slate-100 mb-6 border-b border-slate-700 pb-4">Create New Ticket</h1>
-        
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <Input
-            label="Title"
-            required
-            placeholder="Brief summary of the issue..."
-            value={formData.title}
-            onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-          />
-
-          <Input
-            label="Description"
-            required
-            type="textarea"
-            placeholder="Detailed description..."
-            value={formData.description}
-            onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+      <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+        <h1 className="text-xl font-bold text-slate-800 mb-6">Create Ticket</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input label="Title" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <div>
+            <label className="text-sm font-medium text-slate-700 mb-1.5 block">Description</label>
+            <textarea
+              required
+              rows={4}
+              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">Priority</label>
-              <select 
-                value={formData.priority}
-                onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
-                className="flex w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              <label className="text-sm font-medium text-slate-700 mb-1.5 block">Priority</label>
+              <select
+                className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"
+                value={form.priority}
+                onChange={(e) => setForm({ ...form, priority: e.target.value })}
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -76,25 +66,23 @@ export const TicketCreate = () => {
                 <option value="critical">Critical</option>
               </select>
             </div>
-            
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300">Assignee (Optional)</label>
-              <select 
-                value={formData.assignee}
-                onChange={(e) => setFormData(prev => ({ ...prev, assignee: e.target.value }))}
-                className="flex w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              <label className="text-sm font-medium text-slate-700 mb-1.5 block">Assignee</label>
+              <select
+                className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm"
+                value={form.assigneeId}
+                onChange={(e) => setForm({ ...form, assigneeId: e.target.value })}
               >
                 <option value="">Unassigned</option>
-                <option value="user1">Alice (Support)</option>
-                <option value="user2">Bob (Engineering)</option>
+                {members.map((m) => (
+                  <option key={m.id} value={m.id}>{m.displayName}</option>
+                ))}
               </select>
             </div>
           </div>
-
-          <div className="flex justify-end pt-4 border-t border-slate-700">
-            <Button type="submit" isLoading={isLoading}>
-              <Save className="h-4 w-4 mr-2" />
-              Create Ticket
+          <div className="flex justify-end pt-2">
+            <Button type="submit" disabled={isLoading}>
+              <Save className="inline h-4 w-4 mr-1" /> {isLoading ? 'Creating...' : 'Create'}
             </Button>
           </div>
         </form>

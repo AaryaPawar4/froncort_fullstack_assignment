@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Button, Badge } from '@shared-ui';
 import { prsApi } from '../../api/prsApi';
+import { sessionApi } from '../../api/sessionApi';
 
 export const PRDetail = () => {
   const { id } = useParams();
@@ -11,9 +12,12 @@ export const PRDetail = () => {
   const [versions, setVersions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [selectedReviewerId, setSelectedReviewerId] = useState('');
 
   useEffect(() => {
     load();
+    sessionApi.getOrgMembers().then(setMembers).catch(() => setMembers([]));
   }, [id]);
 
   const load = async () => {
@@ -36,6 +40,32 @@ export const PRDetail = () => {
       setPr(updated);
     } catch (err) {
       alert(err.response?.data?.error || 'Could not approve — you may not be assigned as a reviewer.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRequestChanges = async () => {
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.requestChanges(id);
+      setPr(updated);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not request changes.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAddReviewer = async () => {
+    if (!selectedReviewerId) return;
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.addReviewer(id, selectedReviewerId);
+      setPr(updated);
+      setSelectedReviewerId('');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not add reviewer.');
     } finally {
       setActionLoading(false);
     }
@@ -93,6 +123,24 @@ export const PRDetail = () => {
             {(!pr.reviewers || pr.reviewers.length === 0) && (
               <p className="text-sm text-slate-500">No reviewers assigned yet.</p>
             )}
+            
+            {pr.status !== 'merged' && pr.status !== 'approved' && (
+              <div className="flex gap-2 mt-4 pt-4 border-t border-slate-200">
+                <select
+                  className="border border-slate-300 rounded-md px-3 py-1.5 text-sm flex-1"
+                  value={selectedReviewerId}
+                  onChange={(e) => setSelectedReviewerId(e.target.value)}
+                >
+                  <option value="">Select a user...</option>
+                  {members.map(m => (
+                    <option key={m.id} value={m.id}>{m.displayName} ({m.email})</option>
+                  ))}
+                </select>
+                <Button onClick={handleAddReviewer} disabled={!selectedReviewerId || actionLoading}>
+                  Add Reviewer
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -116,9 +164,14 @@ export const PRDetail = () => {
             <Button onClick={handleSubmitForReview} disabled={actionLoading}>Submit for review</Button>
           )}
           {pr.status === 'in-review' && (
-            <Button onClick={handleApprove} disabled={actionLoading}>
-              {actionLoading ? 'Approving...' : 'Approve'}
-            </Button>
+            <>
+              <Button onClick={handleApprove} disabled={actionLoading} className="bg-emerald-600 hover:bg-emerald-700">
+                {actionLoading ? 'Approving...' : 'Approve'}
+              </Button>
+              <Button onClick={handleRequestChanges} variant="danger" disabled={actionLoading}>
+                {actionLoading ? 'Requesting...' : 'Request Changes'}
+              </Button>
+            </>
           )}
         </div>
       </div>

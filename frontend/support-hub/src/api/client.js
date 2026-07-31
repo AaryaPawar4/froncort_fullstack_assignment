@@ -1,11 +1,9 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-  baseURL: '', // proxy to /api
+  baseURL: '',
   withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
 apiClient.interceptors.response.use(
@@ -17,8 +15,8 @@ apiClient.interceptors.response.use(
       try {
         await axios.post('/api/auth/refresh', {}, { withCredentials: true });
         return apiClient(originalRequest);
-      } catch (refreshError) {
-        return Promise.reject(refreshError);
+      } catch {
+        return Promise.reject(error);
       }
     }
     return Promise.reject(error);

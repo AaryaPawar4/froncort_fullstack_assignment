@@ -1,5 +1,5 @@
 /**
- * Seed script for FrontCort
+ * Seed script for UnifiedPlatform
  * Creates: 2 orgs, 1 accepted OrgConnection, 5 users across roles,
  * sample tickets/PRs, 1 cross-org shared ticket, audit log entries,
  * and feature flags.

@@ -14,7 +14,7 @@ async function setupAuditRole() {
   
   try {
     await client.connect();
-    const db = client.db('frontcort');
+    const db = client.db('unifiedplatform');
     const adminDb = client.db('admin');
 
     console.log('Setting up audit-restricted role and user...');
@@ -39,7 +39,7 @@ async function setupAuditRole() {
       createRole: 'auditWriter',
       privileges: [
         {
-          resource: { db: 'frontcort', collection: 'auditlogs' },
+          resource: { db: 'unifiedplatform', collection: 'auditlogs' },
           actions: ['insert', 'find'],
         },
       ],
@@ -51,12 +51,12 @@ async function setupAuditRole() {
     await db.command({
       createUser: 'audit_service',
       pwd: 'audit_service_pwd',
-      roles: [{ role: 'auditWriter', db: 'frontcort' }],
+      roles: [{ role: 'auditWriter', db: 'unifiedplatform' }],
     });
     console.log('  ✓ Created audit_service user');
 
     console.log('\n✅ Audit role setup complete!');
-    console.log('  Connection string: mongodb://audit_service:audit_service_pwd@localhost:27017/frontcort');
+    console.log('  Connection string: mongodb://audit_service:audit_service_pwd@localhost:27017/unifiedplatform');
     
   } catch (err) {
     console.error('Setup failed:', err.message);

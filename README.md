@@ -1,6 +1,6 @@
-# FrontCort
+# UnifiedPlatform
 
-FrontCort is a multi-tenant workspace for support tickets, PR review, and unified auditing.
+UnifiedPlatform is a multi-tenant workspace for support tickets, PR review, and unified auditing.
 
 ## What is included
 

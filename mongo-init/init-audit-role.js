@@ -1,12 +1,12 @@
 // This script runs when MongoDB starts for the first time.
 // It creates a restricted role and user that can only insert/find on auditlogs collection.
-db = db.getSiblingDB('frontcort');
+db = db.getSiblingDB('unifiedplatform');
 
 db.createRole({
   role: 'auditWriter',
   privileges: [
     {
-      resource: { db: 'frontcort', collection: 'auditlogs' },
+      resource: { db: 'unifiedplatform', collection: 'auditlogs' },
       actions: ['insert', 'find']
     }
   ],
@@ -16,5 +16,5 @@ db.createRole({
 db.createUser({
   user: 'audit_service',
   pwd: 'audit_service_pwd',
-  roles: [{ role: 'auditWriter', db: 'frontcort' }]
+  roles: [{ role: 'auditWriter', db: 'unifiedplatform' }]
 });

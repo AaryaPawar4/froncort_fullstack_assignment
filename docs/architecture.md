@@ -1,6 +1,6 @@
 # Architecture
 
-FrontCort is a shared-identity workspace with a unified React frontend and Express backend.
+UnifiedPlatform is a shared-identity workspace with a unified React frontend and Express backend.
 
 ## Components
 

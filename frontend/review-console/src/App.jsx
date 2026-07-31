@@ -6,7 +6,7 @@ import { Login } from './pages/Login';
 import { PRList } from './pages/PRList';
 import { PRDetail } from './pages/PRDetail';
 import { PRCreate } from './pages/PRCreate';
-import { UnifiedAuditViewer } from './pages/UnifiedAuditViewer';
+import { AuditViewer } from './pages/AuditViewer';
 
 const REVIEW_ROLES = ['ORG_ADMIN', 'REVIEWER_APPROVER', 'PLATFORM_SUPER_ADMIN'];
 
@@ -41,7 +41,7 @@ function AppShell() {
             <Route path="/prs" element={<PRList />} />
             <Route path="/prs/create" element={<PRCreate />} />
             <Route path="/prs/:id" element={<PRDetail />} />
-            <Route path="/audit" element={<UnifiedAuditViewer />} />
+            <Route path="/audit" element={<AuditViewer />} />
           </>
         )}
         <Route path="*" element={<Navigate to={defaultRoute} replace />} />

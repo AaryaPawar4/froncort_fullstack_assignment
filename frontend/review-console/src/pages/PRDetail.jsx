@@ -1,75 +1,180 @@
-import React from 'react';
-import { Layout, Badge, Button } from '@shared-ui';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, CheckCircle } from 'lucide-react';
+import { Button, Badge } from '@shared-ui';
+import { prsApi } from '../api/prsApi';
+import { sessionApi } from '../api/sessionApi';
 
 export const PRDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [pr, setPr] = useState(null);
+  const [versions, setVersions] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [members, setMembers] = useState([]);
+  const [selectedReviewerId, setSelectedReviewerId] = useState('');
+
+  useEffect(() => {
+    load();
+    sessionApi.getOrgMembers().then(setMembers).catch(() => setMembers([]));
+  }, [id]);
+
+  const load = async () => {
+    try {
+      setIsLoading(true);
+      const [prData, versionData] = await Promise.all([prsApi.getPR(id), prsApi.getVersions(id)]);
+      setPr(prData);
+      setVersions(Array.isArray(versionData) ? versionData : []);
+    } catch {
+      setPr(null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleApprove = async () => {
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.approvePR(id);
+      setPr(updated);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not approve — you may not be assigned as a reviewer.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRequestChanges = async () => {
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.requestChanges(id);
+      setPr(updated);
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not request changes.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAddReviewer = async () => {
+    if (!selectedReviewerId) return;
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.addReviewer(id, selectedReviewerId);
+      setPr(updated);
+      setSelectedReviewerId('');
+    } catch (err) {
+      alert(err.response?.data?.error || 'Could not add reviewer.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleSubmitForReview = async () => {
+    setActionLoading(true);
+    try {
+      const updated = await prsApi.updatePR(id, { status: 'in-review' });
+      setPr(updated);
+      const versionData = await prsApi.getVersions(id);
+      setVersions(Array.isArray(versionData) ? versionData : []);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  if (isLoading) return <div className="text-center py-12 text-slate-500">Loading...</div>;
+  if (!pr) return <div className="text-center py-12 text-red-600">Pull request not found</div>;
+
+  const approvedCount = pr.reviewers?.filter((r) => r.decision === 'approved').length || 0;
+
   return (
-    <Layout>
-      <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <header className="border-b border-slate-800/60 pb-6 flex items-start justify-between">
+    <div className="max-w-4xl space-y-6">
+      <button onClick={() => navigate('/review/prs')} className="flex items-center text-sm text-slate-500 hover:text-blue-700">
+        <ArrowLeft className="h-4 w-4 mr-1" /> Back
+      </button>
+
+      <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:justify-between gap-4 mb-6">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-3xl font-bold text-white">Update Authentication Flow</h1>
-              <span className="text-slate-500 font-mono text-lg">#102</span>
-            </div>
-            <div className="flex items-center gap-4 text-sm text-slate-400">
-              <Badge variant="warning">Review Required</Badge>
-              <span>Created by <span className="text-slate-200 font-medium">Alex Chen</span></span>
-              <span>2 hours ago</span>
-            </div>
+            <h1 className="text-xl font-bold text-slate-800">{pr.title}</h1>
+            <p className="text-sm text-slate-500 mt-1">
+              By {pr.authorId?.displayName || 'Unknown'} · {new Date(pr.createdAt).toLocaleString()}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="danger">Request Changes</Button>
-            <Button variant="primary" className="bg-emerald-600 hover:bg-emerald-700 shadow-emerald-500/20">Approve</Button>
-          </div>
-        </header>
+          <Badge variant={pr.status}>{pr.status}</Badge>
+        </div>
 
-        {/* Approval Progress */}
-        <section className="bg-slate-900/50 border border-slate-800/60 rounded-xl p-6 backdrop-blur-sm">
-          <h3 className="text-sm font-semibold text-slate-200 uppercase tracking-wider mb-4">Approval Progress</h3>
-          <div className="flex items-center gap-4">
-            <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-linear-to-r from-emerald-500 to-teal-400 w-1/2"></div>
-            </div>
-            <span className="text-sm font-medium text-slate-300">1 of 2 Approved</span>
-          </div>
-          <div className="flex gap-4 mt-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30">✓</div>
-              <span className="text-sm text-slate-300">Sarah Smith</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center border border-slate-700">?</div>
-              <span className="text-sm text-slate-300">John Doe</span>
-            </div>
-          </div>
-        </section>
+        <p className="text-slate-600 mb-6 whitespace-pre-wrap">{pr.description || 'No description.'}</p>
 
-        {/* Diff View */}
-        <section className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-          <div className="bg-slate-800/50 px-4 py-3 border-b border-slate-800 flex justify-between items-center">
-            <span className="text-sm font-medium text-slate-200 font-mono">src/auth/login.js</span>
-            <span className="text-xs text-slate-400">2 files changed</span>
+        <div className="border border-slate-100 rounded-md p-4 mb-6 bg-slate-50">
+          <h3 className="text-sm font-semibold text-slate-700 mb-2">Approval progress</h3>
+          <p className="text-sm text-slate-600 mb-3">
+            {approvedCount} of {pr.requiredApprovals} required approval{pr.requiredApprovals > 1 ? 's' : ''}
+          </p>
+          <div className="space-y-2">
+            {(pr.reviewers || []).map((r, i) => (
+              <div key={i} className="flex items-center gap-2 text-sm">
+                <CheckCircle className={`h-4 w-4 ${r.decision === 'approved' ? 'text-green-600' : 'text-slate-300'}`} />
+                <span className="text-slate-600">Reviewer {i + 1}</span>
+                <Badge variant={r.decision}>{r.decision}</Badge>
+              </div>
+            ))}
+            {(!pr.reviewers || pr.reviewers.length === 0) && (
+              <p className="text-sm text-slate-500">No reviewers assigned yet.</p>
+            )}
+            
+            {pr.status !== 'merged' && pr.status !== 'approved' && (
+              <div className="flex gap-2 mt-4 pt-4 border-t border-slate-200">
+                <select
+                  className="border border-slate-300 rounded-md px-3 py-1.5 text-sm flex-1"
+                  value={selectedReviewerId}
+                  onChange={(e) => setSelectedReviewerId(e.target.value)}
+                >
+                  <option value="">Select a user...</option>
+                  {members.map(m => (
+                    <option key={m.id} value={m.id}>{m.displayName} ({m.email})</option>
+                  ))}
+                </select>
+                <Button onClick={handleAddReviewer} disabled={!selectedReviewerId || actionLoading}>
+                  Add Reviewer
+                </Button>
+              </div>
+            )}
           </div>
-          <div className="font-mono text-sm leading-relaxed overflow-x-auto">
-            <div className="flex px-4 py-1 text-slate-400 hover:bg-slate-800/30">
-              <span className="w-8 text-right mr-4 select-none opacity-50">12</span>
-              <span>{'function login(user) {'}</span>
-            </div>
-            <div className="flex px-4 py-1 bg-red-500/10 text-red-400 hover:bg-red-500/20 border-l-2 border-red-500">
-              <span className="w-8 text-right mr-4 select-none opacity-50">-</span>
-              <span>{'  return api.post("/auth", user);'}</span>
-            </div>
-            <div className="flex px-4 py-1 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border-l-2 border-emerald-500">
-              <span className="w-8 text-right mr-4 select-none opacity-50">+</span>
-              <span>{'  return api.post("/auth/v2/login", { ...user, timestamp: Date.now() });'}</span>
-            </div>
-            <div className="flex px-4 py-1 text-slate-400 hover:bg-slate-800/30">
-              <span className="w-8 text-right mr-4 select-none opacity-50">13</span>
-              <span>{'}'}</span>
+        </div>
+
+        {versions.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-sm font-semibold text-slate-700 mb-2">Versions</h3>
+            <div className="space-y-2">
+              {versions.map((v) => (
+                <div key={v._id} className="border border-slate-100 rounded-md p-3 text-sm bg-slate-50">
+                  <span className="font-medium">v{v.versionNum}</span>
+                  <span className="text-slate-500 ml-2">{v.title}</span>
+                  {v.diff?.summary && <p className="text-slate-500 mt-1">{v.diff.summary}</p>}
+                </div>
+              ))}
             </div>
           </div>
-        </section>
+        )}
+
+        <div className="flex gap-2 pt-4 border-t border-slate-100">
+          {pr.status === 'draft' && (
+            <Button onClick={handleSubmitForReview} disabled={actionLoading}>Submit for review</Button>
+          )}
+          {pr.status === 'in-review' && (
+            <>
+              <Button onClick={handleApprove} disabled={actionLoading} className="bg-emerald-600 hover:bg-emerald-700">
+                {actionLoading ? 'Approving...' : 'Approve'}
+              </Button>
+              <Button onClick={handleRequestChanges} variant="danger" disabled={actionLoading}>
+                {actionLoading ? 'Requesting...' : 'Request Changes'}
+              </Button>
+            </>
+          )}
+        </div>
       </div>
-    </Layout>
+    </div>
   );
 };

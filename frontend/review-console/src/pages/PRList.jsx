@@ -1,37 +1,54 @@
-import React from 'react';
-import { Table, Badge, Button, Layout } from '@shared-ui';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Plus } from 'lucide-react';
+import { Button, Table, Badge } from '@shared-ui';
+import { prsApi } from '../api/prsApi';
 
 export const PRList = () => {
-  const data = [
-    { id: 'PR-102', title: 'Update Authentication Flow', status: 'Pending', author: 'Alex Chen', date: '2h ago' },
-    { id: 'PR-101', title: 'Fix Header Alignment', status: 'Approved', author: 'Sarah Smith', date: '5h ago' },
-  ];
+  const [prs, setPrs] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    prsApi.getPRs()
+      .then((data) => setPrs(Array.isArray(data) ? data : []))
+      .catch(() => setPrs([]))
+      .finally(() => setIsLoading(false));
+  }, []);
 
   const columns = [
-    { header: 'PR ID', accessor: 'id', cell: (row) => <span className="font-mono text-indigo-400">{row.id}</span> },
-    { header: 'Title', accessor: 'title', cell: (row) => <span className="font-medium text-white">{row.title}</span> },
-    { header: 'Status', accessor: 'status', cell: (row) => (
-      <Badge variant={row.status === 'Approved' ? 'success' : 'warning'}>{row.status}</Badge>
-    )},
-    { header: 'Author', accessor: 'author' },
-    { header: 'Date', accessor: 'date', cell: (row) => <span className="text-slate-400">{row.date}</span> },
-    { header: 'Actions', accessor: 'actions', cell: () => (
-      <Button variant="ghost" className="text-sm">Review</Button>
-    )}
+    { header: 'Title', accessor: 'title', cell: (row) => <span className="font-medium">{row.title}</span> },
+    { header: 'Status', accessor: 'status', cell: (row) => <Badge variant={row.status}>{row.status}</Badge> },
+    {
+      header: 'Author',
+      accessor: 'authorId',
+      cell: (row) => <span className="text-slate-500">{row.authorId?.displayName || '—'}</span>,
+    },
+    {
+      header: 'Updated',
+      accessor: 'updatedAt',
+      cell: (row) => <span className="text-slate-500">{new Date(row.updatedAt || row.createdAt).toLocaleDateString()}</span>,
+    },
   ];
 
   return (
-    <Layout>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white mb-1">Pull Requests</h1>
-            <p className="text-slate-400 text-sm">Manage and review code contributions.</p>
-          </div>
-          <Button>Create PR</Button>
+    <div className="space-y-6">
+      <div className="flex justify-between items-start">
+        <div>
+          <h1 className="text-xl font-bold text-slate-800">Pull Requests</h1>
+          <p className="text-sm text-slate-500">Review and approve code changes</p>
         </div>
-        <Table columns={columns} data={data} onRowClick={(row) => console.log('Row clicked', row)} />
+        <Button onClick={() => navigate('/review/prs/new')}>
+          <Plus className="inline h-4 w-4 mr-1" /> New PR
+        </Button>
       </div>
-    </Layout>
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+        </div>
+      ) : (
+        <Table columns={columns} data={prs} onRowClick={(row) => navigate(`/review/prs/${row._id}`)} />
+      )}
+    </div>
   );
 };

@@ -3,7 +3,7 @@ require('./models');
 const mongoose = require('mongoose');
 
 beforeAll(async () => {
-  const uri = process.env.MONGO_URI_TEST || 'mongodb://localhost:27017/frontcort_test';
+  const uri = process.env.MONGO_URI_TEST || 'mongodb://localhost:27017/unifiedplatform_test';
   await mongoose.connect(uri);
 });
 

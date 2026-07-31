@@ -30,4 +30,8 @@ export const prsApi = {
     const { data } = await apiClient.post(`/api/prs/${id}/reviewers`, { userId });
     return data;
   },
+  requestChanges: async (id) => {
+    const { data } = await apiClient.post(`/api/prs/${id}/request-changes`);
+    return data;
+  },
 };
