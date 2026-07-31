@@ -4,7 +4,7 @@ UnifiedPlatform is a secure multi-tenant workspace combining **Support Hub** (ti
 
 ---
 
-## 🌟 What is Included
+##  What is Included
 
 - **Unified Web Application (`frontend/web`)**: Single entry point at `http://localhost:5173` with single sign-on across all workspace modules.
 - **Standalone Frontends**:
@@ -19,7 +19,7 @@ UnifiedPlatform is a secure multi-tenant workspace combining **Support Hub** (ti
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Prerequisites
 - **Node.js**: v18+ installed
@@ -57,7 +57,7 @@ npm run dev
 
 ---
 
-## 🔑 Demo Credentials
+##  Demo Credentials
 
 All demo accounts use the password: `password123`
 
@@ -71,7 +71,7 @@ All demo accounts use the password: `password123`
 
 ---
 
-## 📚 Documentation
+##  Documentation
 
 Detailed documentation is available in the [`/docs`](docs/) directory:
 - [Setup & Installation Guide](docs/setup.md)
@@ -81,7 +81,7 @@ Detailed documentation is available in the [`/docs`](docs/) directory:
 
 ---
 
-## 🛠️ Troubleshooting
+##  Troubleshooting
 
 ### "Port 4000 is already in use" Error
 If nodemon crashes with `EADDRINUSE`, an existing node process is running in the background.
