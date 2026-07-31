@@ -38,7 +38,7 @@ export const PRList = () => {
           <h1 className="text-xl font-bold text-slate-800">Pull Requests</h1>
           <p className="text-sm text-slate-500">Review and approve code changes</p>
         </div>
-        <Button onClick={() => navigate('/review/prs/new')}>
+        <Button onClick={() => navigate('/prs/create')}>
           <Plus className="inline h-4 w-4 mr-1" /> New PR
         </Button>
       </div>
@@ -47,7 +47,7 @@ export const PRList = () => {
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
         </div>
       ) : (
-        <Table columns={columns} data={prs} onRowClick={(row) => navigate(`/review/prs/${row._id}`)} />
+        <Table columns={columns} data={prs} onRowClick={(row) => navigate(`/prs/${row._id}`)} />
       )}
     </div>
   );

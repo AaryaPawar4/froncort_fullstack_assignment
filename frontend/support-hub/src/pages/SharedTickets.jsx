@@ -44,7 +44,7 @@ export const SharedTickets = () => {
           columns={columns}
           data={tickets}
           emptyMessage="No shared tickets yet."
-          onRowClick={(row) => navigate(`/support/tickets/${row._id}`)}
+          onRowClick={(row) => navigate(`/tickets/${row._id}`)}
         />
       )}
     </div>

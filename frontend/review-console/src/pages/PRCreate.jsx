@@ -14,7 +14,7 @@ export const PRCreate = () => {
     setIsLoading(true);
     try {
       const pr = await prsApi.createPR(form);
-      navigate(`/review/prs/${pr._id}`);
+      navigate(`/prs/${pr._id}`);
     } catch (err) {
       console.error(err);
     } finally {
@@ -24,7 +24,7 @@ export const PRCreate = () => {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <button onClick={() => navigate('/review/prs')} className="flex items-center text-sm text-slate-500 hover:text-blue-700">
+      <button onClick={() => navigate('/prs')} className="flex items-center text-sm text-slate-500 hover:text-blue-700">
         <ArrowLeft className="h-4 w-4 mr-1" /> Back
       </button>
       <div className="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">

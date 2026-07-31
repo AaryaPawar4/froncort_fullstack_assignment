@@ -76,5 +76,6 @@ export const Login = () => {
         </p>
       </div>
     </div>
-  );
+  </div>
+);
 };

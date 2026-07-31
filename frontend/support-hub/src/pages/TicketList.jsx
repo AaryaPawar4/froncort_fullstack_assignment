@@ -52,7 +52,7 @@ export const TicketList = () => {
           <h1 className="text-xl font-bold text-slate-800">Tickets</h1>
           <p className="text-sm text-slate-500">Manage support requests for your organization</p>
         </div>
-        <Button onClick={() => navigate('/support/tickets/new')}>
+        <Button onClick={() => navigate('/tickets/new')}>
           <Plus className="inline h-4 w-4 mr-1" /> New Ticket
         </Button>
       </div>
@@ -80,7 +80,7 @@ export const TicketList = () => {
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
         </div>
       ) : (
-        <Table columns={columns} data={filtered} onRowClick={(row) => navigate(`/support/tickets/${row._id}`)} />
+        <Table columns={columns} data={filtered} onRowClick={(row) => navigate(`/tickets/${row._id}`)} />
       )}
     </div>
   );
