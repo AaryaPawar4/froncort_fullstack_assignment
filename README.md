@@ -14,6 +14,9 @@ UnifiedPlatform is a secure multi-tenant workspace combining **Support Hub** (ti
 - **Express Backend (`backend`)**: Multi-tenant REST API with JWT httpOnly cookie auth, BOLA isolation, audit logging, and AI digest background worker.
 - **Seed Data**: Pre-configured demo data for two organizations (Acme Corp & Globotech Industries), active cross-org connection, shared tickets, PRs, and audit trails.
 
+> [!NOTE]
+> **Deployment Status**: The application is fully built, tested, and configured for **local development execution** (`http://localhost:5173`). It is not yet deployed to a cloud hosting environment (e.g. Render / Vercel / AWS). Instructions for local execution and staging readiness are detailed below.
+
 ---
 
 ## 🚀 Quick Start
